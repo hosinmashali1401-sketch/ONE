@@ -28,6 +28,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.one.app.data.SettingsStore
+import com.one.app.notifications.OneNotificationListenerService
 import com.one.app.overlay.FloatingBubbleService
 import com.one.domain.BackendConfig
 import com.one.domain.ChatMessage
@@ -56,6 +57,9 @@ class MainActivity : ComponentActivity() {
     private var ttsReady = false
     private var faTtsAvailable = false
     private var settingsReadError: String? = null
+    private var voiceTurnPending = false
+    private var assistantBeforeVoiceTurn: String? = null
+    private var queuedSpeech: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -72,6 +76,15 @@ class MainActivity : ComponentActivity() {
                 ttsReady = true
                 val languageStatus = textToSpeech.setLanguage(Locale("fa", "IR"))
                 faTtsAvailable = languageStatus >= TextToSpeech.LANG_AVAILABLE
+                if (faTtsAvailable) {
+                    queuedSpeech?.let(::speakText)
+                } else {
+                    queuedSpeech = null
+                    errorStatus.text = getString(R.string.tts_unavailable)
+                }
+            } else {
+                queuedSpeech = null
+                errorStatus.text = getString(R.string.tts_unavailable)
             }
         }
 
@@ -104,7 +117,15 @@ class MainActivity : ComponentActivity() {
             errorStatus.text = getString(R.string.speech_error)
         } else {
             composer.setText(recognizedText)
-            composer.setSelection(composer.text.length)
+            assistantBeforeVoiceTurn = viewModel.uiState.value.messages
+                .lastOrNull { it.role == ChatRole.ASSISTANT }
+                ?.id
+            voiceTurnPending = true
+            if (viewModel.sendMessage(recognizedText)) {
+                composer.text.clear()
+            } else {
+                voiceTurnPending = false
+            }
         }
     }
 
@@ -257,10 +278,17 @@ class MainActivity : ComponentActivity() {
         localCard.addView(button(getString(R.string.open_notification_settings)) {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         })
+        localCard.addView(button(getString(R.string.choose_notification)) { chooseNotification() })
         localFeaturesStatus = text("", 13f, color = 0xFF484554.toInt())
         localCard.addView(localFeaturesStatus)
         localCard.addView(
-            text(getString(R.string.not_implemented), 12f, color = 0xFF666274.toInt()),
+            text(getString(R.string.bubble_capability_note), 12f, color = 0xFF666274.toInt()),
+        )
+        localCard.addView(
+            text(getString(R.string.accessibility_privacy_note), 12f, color = 0xFF666274.toInt()),
+        )
+        localCard.addView(
+            text(getString(R.string.notification_privacy_note), 12f, color = 0xFF666274.toInt()),
         )
         page.addView(localCard, matchWidth().apply { topMargin = dp(12) })
         return scrollView
@@ -273,6 +301,17 @@ class MainActivity : ComponentActivity() {
         clearHistoryButton.isEnabled = !state.isSending
         renderMessages(state.messages)
         speakButton.isEnabled = state.messages.any { it.role == ChatRole.ASSISTANT }
+        if (voiceTurnPending && !state.isSending) {
+            if (state.errorMessage != null) {
+                voiceTurnPending = false
+            } else {
+                val reply = state.messages.lastOrNull { it.role == ChatRole.ASSISTANT }
+                if (reply != null && reply.id != assistantBeforeVoiceTurn) {
+                    voiceTurnPending = false
+                    speakText(reply.content)
+                }
+            }
+        }
     }
 
     private fun renderMessages(messages: List<ChatMessage>) {
@@ -363,11 +402,55 @@ class MainActivity : ComponentActivity() {
 
     private fun speakLatestReply() {
         val message = viewModel.uiState.value.messages.lastOrNull { it.role == ChatRole.ASSISTANT }
-        if (!ttsReady || !faTtsAvailable || message == null) {
+        if (message == null) {
             errorStatus.text = getString(R.string.tts_unavailable)
             return
         }
-        textToSpeech.speak(message.content, TextToSpeech.QUEUE_FLUSH, null, "one-latest-reply")
+        speakText(message.content)
+    }
+
+    private fun speakText(text: String) {
+        if (!ttsReady) {
+            queuedSpeech = text
+            return
+        }
+        if (!faTtsAvailable) {
+            errorStatus.text = getString(R.string.tts_unavailable)
+            return
+        }
+        queuedSpeech = null
+        if (textToSpeech.speak(text, TextToSpeech.QUEUE_FLUSH, null, "one-reply") ==
+            TextToSpeech.ERROR
+        ) {
+            errorStatus.text = getString(R.string.tts_unavailable)
+        }
+    }
+
+    private fun chooseNotification() {
+        if (!isNotificationListenerEnabled()) {
+            errorStatus.text = getString(R.string.notification_access_required)
+            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+            return
+        }
+        val notifications = OneNotificationListenerService.readActiveNotifications()
+        if (notifications == null) {
+            errorStatus.text = getString(R.string.notification_service_disconnected)
+            return
+        }
+        if (notifications.isEmpty()) {
+            errorStatus.text = getString(R.string.no_active_notifications)
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.choose_notification)
+            .setItems(notifications.map { it.asPickerLabel() }.toTypedArray()) { _, index ->
+                val prompt = notifications[index].asPromptText()
+                composer.setText(prompt)
+                composer.setSelection(composer.text.length)
+                errorStatus.text = getString(R.string.notification_added_to_message)
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private fun updateLocalFeaturesStatus() {
@@ -386,12 +469,18 @@ class MainActivity : ComponentActivity() {
             append(bubbleStatus)
             append('\n')
             append("دسترس‌پذیری: ")
-            append(if (accessibilityEnabled) "مجوز داده شده" else "غیرفعال")
-            append("؛ پردازش رویدادها پیاده‌سازی نشده است.")
+            append(if (accessibilityEnabled) {
+                getString(R.string.accessibility_enabled_status)
+            } else {
+                getString(R.string.accessibility_disabled_status)
+            })
             append('\n')
             append("اعلان‌ها: ")
-            append(if (notificationsEnabled) "مجوز داده شده" else "غیرفعال")
-            append("؛ پردازش اعلان‌ها پیاده‌سازی نشده است.")
+            append(if (notificationsEnabled) {
+                getString(R.string.notification_enabled_status)
+            } else {
+                getString(R.string.notification_disabled_status)
+            })
         }
         bubbleButton.text = getString(
             if (FloatingBubbleService.isRunning) R.string.stop_bubble else R.string.enable_bubble,

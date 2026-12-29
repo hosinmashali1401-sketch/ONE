@@ -23,6 +23,14 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Test secure backend
+        run: npm test --prefix backend
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 

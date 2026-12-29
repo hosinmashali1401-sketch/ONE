@@ -13,7 +13,7 @@
     <string name="save_settings">ذخیره تنظیمات</string>
     <string name="send_message">ارسال</string>
     <string name="message_hint">پیام خود را بنویسید…</string>
-    <string name="voice_input">ورودی صوتی</string>
+    <string name="voice_input">گفت‌وگوی صوتی</string>
     <string name="speak_latest">خواندن پاسخ</string>
     <string name="clear_history">پاک کردن گفت‌وگو</string>
     <string name="chat_title">گفت‌وگو</string>
@@ -22,7 +22,18 @@
     <string name="stop_bubble">توقف حباب شناور</string>
     <string name="open_accessibility_settings">تنظیمات دسترس‌پذیری</string>
     <string name="open_notification_settings">تنظیمات دسترسی اعلان‌ها</string>
-    <string name="not_implemented">هنوز پیاده‌سازی نشده؛ این سرویس داده‌ای را پردازش نمی‌کند.</string>
+    <string name="choose_notification">انتخاب اعلان فعال</string>
+    <string name="accessibility_enabled_status">میان‌بر سیستم فقط ONE را باز می‌کند؛ محتوای صفحه خوانده نمی‌شود.</string>
+    <string name="accessibility_disabled_status">غیرفعال؛ فعال‌سازی فقط با رضایت در تنظیمات اندروید.</string>
+    <string name="notification_enabled_status">فعال؛ فهرست فقط با درخواست شما خوانده می‌شود.</string>
+    <string name="notification_disabled_status">غیرفعال؛ فعال‌سازی فقط با رضایت در تنظیمات اندروید.</string>
+    <string name="bubble_capability_note">حباب فعلی فقط ONE را باز می‌کند؛ ارسال مستقیم پیام از روی برنامه‌های دیگر هنوز پیاده‌سازی نشده است.</string>
+    <string name="accessibility_privacy_note">دسترس‌پذیری فقط برای میان‌بر بازکردن ONE است و متن یا رویدادهای برنامه‌های دیگر را پردازش نمی‌کند.</string>
+    <string name="notification_privacy_note">اعلان‌ها خودکار ذخیره یا ارسال نمی‌شوند؛ انتخاب یک اعلان آن را فقط در کادر پیام قرار می‌دهد.</string>
+    <string name="notification_access_required">برای فهرست اعلان‌ها، ابتدا دسترسی را در تنظیمات اندروید با رضایت خود فعال کنید.</string>
+    <string name="notification_service_disconnected">شنوندهٔ اعلان هنوز به سیستم متصل نشده است.</string>
+    <string name="no_active_notifications">اعلان فعالی برای انتخاب وجود ندارد.</string>
+    <string name="notification_added_to_message">اعلان انتخاب‌شده به کادر پیام افزوده شد؛ ارسال فقط با فشردن دکمهٔ ارسال انجام می‌شود.</string>
     <string name="backend_not_configured">اتصال بک‌اند تنظیم نشده است.</string>
     <string name="backend_saved">تنظیمات ذخیره شد؛ اتصال هنگام ارسال پیام آزمایش می‌شود.</string>
     <string name="bubble_permission_required">برای حباب شناور باید مجوز را در تنظیمات اندروید بدهید.</string>
@@ -38,7 +49,7 @@
     <string name="clear_confirmation">همه پیام‌های ذخیره‌شده این دستگاه پاک شوند؟</string>
     <string name="cancel">لغو</string>
     <string name="delete">پاک کردن</string>
-    <string name="accessibility_service_label">دسترس‌پذیری ONE (پیاده‌سازی نشده)</string>
-    <string name="notification_listener_label">اعلان‌های ONE (پیاده‌سازی نشده)</string>
-    <string name="accessibility_service_description">این سرویس هنوز قابلیت پردازش رویدادها را ندارد.</string>
+    <string name="accessibility_service_label">میان‌بر دسترس‌پذیری ONE</string>
+    <string name="notification_listener_label">انتخاب‌گر اعلان ONE</string>
+    <string name="accessibility_service_description">فقط برای بازکردن ONE با میان‌بر دسترس‌پذیری اندروید؛ محتوای صفحه خوانده نمی‌شود.</string>
 </resources>
