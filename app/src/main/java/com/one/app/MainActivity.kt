@@ -1,7 +1,6 @@
 package com.one.app
 
 import android.Manifest
-import android.app.Activity
 import android.app.AlertDialog
 import android.content.ComponentName
 import android.content.Intent
@@ -23,6 +22,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
+import androidx.activity.ComponentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
@@ -37,7 +37,7 @@ import java.util.Locale
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.collect
 
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
     private lateinit var viewModel: ChatViewModel
     private lateinit var backendStatus: TextView
     private lateinit var localFeaturesStatus: TextView

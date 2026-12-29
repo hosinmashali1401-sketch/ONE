@@ -2,6 +2,7 @@ package com.one.app.data
 
 import com.one.domain.BackendConfig
 import com.one.domain.ChatMessage
+import com.one.domain.ChatRepository
 import com.one.domain.ChatRole
 import com.one.domain.validationError
 import kotlinx.coroutines.Dispatchers
