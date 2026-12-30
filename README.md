@@ -35,4 +35,4 @@ APK آزمایشی در `app/build/outputs/apk/debug/app-debug.apk` ساخته �
 
 ## ساخت APK در GitHub
 
-Workflow در `.github/workflows/android.yml` روی push، pull request و اجرای دستی، تست‌های backend و JVM و APK آزمایشی را می‌سازد. خروجی در artifact با نام `one-debug-apk` قرار می‌گیرد.
+Workflow در `.github/workflows/android.yml` روی push، pull request و اجرای دستی، تست‌های backend و JVM و APK آزمایشی را می‌سازد. APK در artifact با نام `one-release-candidate` قرار می‌گیرد؛ این خروجی نسخهٔ Debug و برای نصب آزمایشی است، نه APK انتشار امضاشده.

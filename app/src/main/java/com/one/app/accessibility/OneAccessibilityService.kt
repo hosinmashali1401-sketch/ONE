@@ -10,7 +10,7 @@ class OneAccessibilityService : AccessibilityService() {
 
     override fun onInterrupt() = Unit
 
-    override fun onAccessibilityButtonClicked() {
+    override fun onAccessibilityButtonClicked(displayId: Int) {
         startActivity(
             Intent(this, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
